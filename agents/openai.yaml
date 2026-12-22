@@ -1,0 +1,6 @@
+interface:
+  display_name: "ORCA 工程队长"
+  short_description: "通过 ORCA 信箱管理手动创建的团队，入队后待命，按用户指令派单并验收"
+  default_prompt: "请使用 $orca-team-lead 担任 ORCA 队长，先就位待命，等我下令。"
+policy:
+  allow_implicit_invocation: false
