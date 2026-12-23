@@ -1,13 +1,14 @@
 # ORCA 工程队长 Skill
 
-`orca-team-lead` 是一个显式调用的 Codex Skill，用于让队长通过真实 ORCA 信箱协调同一工作树内由用户手动创建的 Agent。队长先就位待命；只有用户明确交办目标后才拆解、派单、监督、独立审查、修复和验收。
+`orca-team-lead` 是一个显式调用的 Codex Skill，用于让队长通过真实 ORCA 信箱协调同一工作树内由用户手动创建的 Agent，以及经用户授权通过普通终端桥加入的外部 Agent。队长先就位待命；只有用户明确交办目标后才拆解、派单、监督、独立审查、修复和验收。
 
 ## 核心行为
 
 - 首次加载只回复就位信息并待命，不主动读项目、扫描成员、创建看板或派单。
 - 收到「招募」后核实队长地址与工作树，只输出一份包含真实信箱地址的成员入队提示词。
 - 新成员通过 ORCA 信箱主动发送 `[REGISTER]`，队长回复 `[WELCOME]`，成员确认后继续待命。
-- 只复用用户在当前工作树手动创建的成员，不使用 `spawn_agent`、`worker-start`、`agent launch` 等方式创建成员。
+- 外部 Agent 没有原生 ORCA 地址时，经用户明确授权可用专属普通终端和本地信箱桥入队；队长仍只生成提示词，不主动创建终端或模型 Agent。
+- 只复用用户在当前工作树手动创建或明确授权接入的成员，不使用 `spawn_agent`、`worker-start`、`agent launch` 等方式创建成员。
 - 历史任务、计划、旧看板、空闲成员和 `ready` 任务都不构成开工授权。
 - 用户明确授权后，队长自主拆解、分配、监督、安排独立审查、返修和验收；目标完成后全员回到待命。
 - 支持「全员待命」、ORCA 原生持久化 Run/Task 看板，以及项目外用户级看板文件兜底。
@@ -23,7 +24,11 @@
 ├── agents/
 │   └── openai.yaml              # 显示信息与仅显式调用策略
 ├── references/
-│   └── task-board.md            # 持久化看板、证据与中断恢复规范
+│   ├── task-board.md            # 持久化看板、证据与中断恢复规范
+│   └── terminal-bridge.md       # 外部成员终端桥注册与收发协议
+├── scripts/
+│   ├── terminal_bridge.py      # 本地独立信箱桥（可选）
+│   └── test_terminal_bridge.py # 无真实 ORCA 投递的离线测试
 ├── examples/
 │   └── usage.md                 # 招募、入队、开发、待命与恢复示例
 └── README.md                    # 安装、更新、验证与使用说明
@@ -33,7 +38,7 @@
 
 - 支持 `$CODEX_HOME/skills`（默认 `~/.codex/skills`）的 Codex 环境。
 - 已安装并运行可用的 ORCA 桌面端或 CLI，包含 `orca worktree current`、`orca orchestration send/reply/check` 等命令。
-- Git。Skill 本身不依赖额外脚本或第三方 Python 包。
+- Git。原生 ORCA 入队不需要额外脚本。外部终端桥需要 Python 3.10+，仅使用 Python 标准库。
 
 ## 安装
 
@@ -135,7 +140,7 @@ git -C "$skill_dir" ls-remote origin refs/heads/main
 招募
 ```
 
-队长会核实当前工作树、自身信箱与 ORCA 命令，只输出一份可复制的成员入队提示词，不创建成员、不派任务。
+队长会核实当前工作树、自身信箱与 ORCA 命令，只输出一份可复制的成员入队提示词，不创建成员、不派任务。提示词包含原生 ORCA 地址与外部终端桥两个入口。外部 Agent 仅在用户明确授权创建专属普通终端后使用桥，参见 [外部终端桥协议](references/terminal-bridge.md)。
 
 ### 明确授权开发
 
